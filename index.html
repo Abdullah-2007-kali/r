@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arwa ❤️</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  font-family:'Segoe UI',sans-serif;
+  color:white;
+  text-align:center;
+}
+
+/* خلفية النجوم */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-1;
+}
+
+/* شاشة الدخول */
+#welcome{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  transition:1s;
+}
+
+#welcome h1{
+  font-size:60px;
+  color:#ff4da6;
+  text-shadow:0 0 25px #ff4da6;
+}
+
+/* زر */
+button{
+  padding:15px 30px;
+  font-size:20px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(45deg,#ff4da6,#ff99cc);
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{ transform:scale(1.1); }
+
+/* الصفحة الرئيسية */
+#main{
+  display:none;
+  padding-top:50px;
+}
+
+.counter{
+  font-size:22px;
+  margin:15px;
+  text-shadow:0 0 10px pink;
+}
+
+.msg-btn{ margin:5px; }
+
+#msgText{
+  margin-top:20px;
+  font-size:24px;
+  color:#ff99cc;
+  min-height:40px;
+  transition:0.4s;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="welcome">
+  <h1>Arwa 🌹</h1>
+  <button onclick="enter()">ادخل عالمنا</button>
+</div>
+
+<div id="main">
+  <h1>إلى الأبد ❤️</h1>
+  <div class="counter" id="since"></div>
+  <div class="counter" id="birthday"></div>
+
+  <div id="messages"></div>
+  <div id="msgText"></div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* دخول */
+function enter(){
+  const welcome=document.getElementById("welcome");
+  welcome.style.opacity="0";
+
+  setTimeout(()=>{
+    welcome.style.display="none";
+    document.getElementById("main").style.display="block";
+
+    const music=document.getElementById("music");
+    music.volume=0;
+    music.play().catch(()=>{});
+    fadeMusic();
+
+    startCounters();
+  },1000);
+}
+
+/* زيادة صوت الموسيقى تدريجياً */
+function fadeMusic(){
+  const music=document.getElementById("music");
+  let vol=0;
+  const fade=setInterval(()=>{
+    if(vol<0.5){
+      vol+=0.01;
+      music.volume=vol;
+    }else clearInterval(fade);
+  },200);
+}
+
+/* العدادات */
+function startCounters(){
+  const loveDate=new Date("2025-03-13T00:00:00");
+
+  setInterval(()=>{
+    const now=new Date();
+    const diff=now-loveDate;
+
+    const days=Math.floor(diff/86400000);
+    const hours=Math.floor((diff%86400000)/3600000);
+    const mins=Math.floor((diff%3600000)/60000);
+    const secs=Math.floor((diff%60000)/1000);
+
+    document.getElementById("since").innerHTML =
+      `معًا منذ ${days} يوم ${hours} ساعة ${mins} دقيقة ${secs} ثانية ❤️`;
+
+    let nextBirthday=new Date(now.getFullYear(),5,27);
+    if(nextBirthday<now) nextBirthday.setFullYear(now.getFullYear()+1);
+
+    const bdays=Math.floor((nextBirthday-now)/86400000);
+
+    document.getElementById("birthday").innerHTML =
+      `عيد ميلادك بعد ${bdays} يوم 🎂`;
+
+  },1000);
+}
+
+/* رسائل حب */
+const texts=[
+"أنتِ النور في عالمي 🌟",
+"أنتِ أجمل هدية من القدر 💝",
+"أحبك بلا حدود ❤️",
+"ضحكتك حياة 😊",
+"كل يوم أحبك أكثر 💕",
+"وجودك أمان 🌹",
+"أنتِ قلبي 💓",
+"أنتِ حلمي ✨",
+"نبضي وروحي 🌙",
+"إلى الأبد معًا ❤️"
+];
+
+const container=document.getElementById("messages");
+
+texts.forEach((text,i)=>{
+  const btn=document.createElement("button");
+  btn.className="msg-btn";
+  btn.innerText=`💌 رسالة ${i+1}`;
+  btn.onclick=()=>document.getElementById("msgText").innerHTML=text;
+  container.appendChild(btn);
+});
+
+/* ⭐ نجوم ثلاثية الأبعاد حقيقية */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+const STAR_COUNT=400;
+const stars=[];
+
+for(let i=0;i<STAR_COUNT;i++){
+  stars.push({
+    x:(Math.random()-0.5)*2000,
+    y:(Math.random()-0.5)*2000,
+    z:Math.random()*2000
+  });
+}
+
+function animate(){
+  ctx.fillStyle="black";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  for(let star of stars){
+    star.z-=4;
+    if(star.z<=0) star.z=2000;
+
+    const scale=800/star.z;
+    const x=star.x*scale+canvas.width/2;
+    const y=star.y*scale+canvas.height/2;
+    const size=(1-star.z/2000)*3;
+
+    if(x>=0 && x<=canvas.width && y>=0 && y<=canvas.height){
+      ctx.fillStyle="white";
+      ctx.fillRect(x,y,size,size);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
